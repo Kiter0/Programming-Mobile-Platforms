@@ -1,17 +1,117 @@
-# practice_12_unit_testing
+# Практична робота №12 (Частина 1): Unit-тестування у Flutter
 
-A new Flutter project.
+**Тема:** Unit-тестування бізнес-логіки та моделей даних  
+**Варіант:** Варіант 2 — Система оцінювання студентів  
 
-## Getting Started
+---
 
-This project is a starting point for a Flutter application.
+##  Мета роботи
+Опанувати написання модульних (unit) тестів для Dart-класів, моделей даних, утиліт та сервісів бізнес-логіки у Flutter-додатку з використанням стандартного фреймворку `flutter_test` та бібліотеки мокування `mocktail` із дотриманням патерну **AAA (Arrange — Act — Assert)**.
 
-A few resources to get you started if this is your first Flutter project:
+---
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+##  Архітектура та реалізований функціонал
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Проєкт побудовано з розділенням на модель даних, утиліту розрахунків та сервісний шар бізнес-логіки:
+
+### 1. Модель даних (`lib/models/student.dart`)
+Клас `Student` представляє сутність студента та його оцінки за курсами (`Map<String, List<double>>`).
+* **`averageGrade`** — обчислювана властивість для підрахунку середнього балу студента по всіх дисциплінах (повертає `0.0`, якщо оцінок ще немає).
+* **`fromJson` / `toJson`** — серіалізація та десеріалізація об'єкта для роботи з JSON.
+* **`copyWith`** — створення імутабельної копії об'єкта зі зміненими полями.
+* **`==` та `hashCode`** — перевизначене порівняння об'єктів за значеннями їхніх полів (value equality).
+
+### 2. Калькулятор оцінок (`lib/utils/grade_calculator.dart`)
+Клас `GradeCalculator` відповідає за математичні обчислення та валідацію балів:
+* **`calculateAverage(grades)`** — розрахунок середнього арифметичного списку оцінок.
+* **`calculateGPA(grades)`** — конвертація 100-бальної шкали у 4-бальну шкалу GPA ($90+ \rightarrow 4.0$, $75\text{–}89 \rightarrow 3.0$, $60\text{–}74 \rightarrow 2.0$, $<60 \rightarrow 0.0$).
+* **`getLetterGrade(score)`** — переведення числового балу у літерну оцінку (`A`, `B`, `C`, `D`, `F`).
+* **`isPassingGrade(score)`** — перевірка проходження порогу успішності ($\ge 60\%$).
+* **Валідація:** викидає `ArgumentError`, якщо оцінка виходить за межі діапазону $[0; 100]$.
+
+### 3. Бізнес-логіка (`lib/services/course_manager.dart` та `student_repository.dart`)
+Клас `CourseManager` інкапсулює роботу з успішністю студентів та взаємодіє з абстракцією `StudentRepository`:
+* **`addGrade(studentId, courseId, grade)`** — валідує оцінку, знаходить студента в репозиторії, додає новий бал до відповідного курсу та зберігає оновлений стан.
+* **`getStudentReport(studentId)`** — формує зведений звіт успішності студента (середній бал, GPA, літерна оцінка, статус складання).
+* **`getTopStudents(n)`** — повертає рейтинг топ-$N$ студентів, відсортований за середнім балом за спаданням.
+
+---
+
+##  Структура проєкту
+
+```text
+practice_12_unit_testing/
+├── lib/
+│   ├── models/
+│   │   └── student.dart                   # Модель студента
+│   ├── services/
+│   │   ├── course_manager.dart            # Бізнес-логіка управління курсами
+│   │   └── student_repository.dart        # Інтерфейс репозиторію
+│   └── utils/
+│       └── grade_calculator.dart          # Утиліта підрахунку балів та GPA
+└── test/
+    └── unit/
+        ├── models/
+        │   └── student_test.dart          # 6 тестів моделі Student
+        ├── services/
+        │   └── course_manager_test.dart   # 7 тестів бізнес-логіки з моками
+        └── utils/
+            └── grade_calculator_test.dart # 10 тестів калькулятора та граничних випадків
+```
+
+---
+
+##  Покриття тестами (23 тест-кейси)
+
+Усі тести структуровані за допомогою `group()` та написані за стандартом **Arrange / Act / Assert**:
+
+* **`student_test.dart` (6 тестів):** перевірка `fromJson`, `toJson`, імутабельності `copyWith`, рівності об'єктів (`==` і `hashCode`), обчислення `averageGrade` зі списком оцінок та при порожньому словнику курсів.
+* **`grade_calculator_test.dart` (10 тестів):** перевірка середнього балу, точних значень GPA ($90 \rightarrow 4.0$, $75 \rightarrow 3.0$, $60 \rightarrow 2.0$), літерних оцінок (`A–F`), граничного порогу проходження ($60.0$ проти $59.9$), а також граничних випадків (порожні списки, всі нулі, від'ємні значення та бали $> 100$).
+* **`course_manager_test.dart` (7 тестів):** ізольоване тестування методів `addGrade`, `getStudentReport` та `getTopStudents` з використанням `MockStudentRepository` (`mocktail`), верифікацією викликів (`verify`, `verifyNever`, `verifyZeroInteractions`) та перевіркою винятків (`StateError`, `ArgumentError`).
+
+---
+
+##  Як запустити проєкт та тести
+
+1. **Перейдіть до директорії практичної роботи:**
+   ```bash
+   cd practice_12_unit_testing
+   ```
+
+2. **Встановіть необхідні залежності:**
+   ```bash
+   flutter pub get
+   ```
+
+3. **Запустіть усі unit-тести:**
+   ```bash
+   flutter test
+   ```
+
+4. **Запустіть тести зі збором статистики покриття коду (coverage):**
+   ```bash
+   flutter test --coverage
+   ```
+
+---
+
+##  Результат виконання `flutter test --coverage`
+
+Усі 23 модульні тести успішно пройдено, покриття коду становить **95.92%**:
+
+```text
+PS D:\Flutter projects\Programming-Mobile-Platforms\practice_12_unit_testing> flutter test --coverage
+00:09 +23: All tests passed!
+
+Lines Found: 98 / Lines Hit: 94 / Coverage: 95.92%
+```
+
+---
+
+##  Декларація використання ШІ
+
+* **Назва інструменту ШІ:** Gemini
+* **Мета використання:** Допомога у проєктуванні архітектури класів за Варіантом 2 (Система оцінювання) та написанні шаблонів unit-тестів із використанням пакета `mocktail` за патерном AAA.
+* **Текстовий запит (промпт):** Запит на допомогу з виконанням unit-тестування у Flutter відповідно до технічних вимог варіанту, структури каталогів та критеріїв оцінювання.
+* **Фрагменти згенерованого контенту, що увійшли до роботи:** Базова структура класів `Student`, `GradeCalculator`, `CourseManager`, інтерфейсу `StudentRepository` та набір тестових сценаріїв у `test/unit/`.
+* **Опис власного доопрацювання:** Самостійно розгорнуто структуру Flutter-проєкту в репозиторії, підключено залежність `mocktail`, усунено помилки статичного аналізу (`flutter analyze`), перевірено формули розрахунку GPA (`90 -> 4.0`, `75 -> 3.0`, `60 -> 2.0`), протестовано граничні випадки (`0`, `> 100`, порожні списки) та виконано замір покриття коду через `flutter test --coverage`.
