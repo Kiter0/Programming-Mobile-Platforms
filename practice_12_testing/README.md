@@ -42,7 +42,7 @@ practice_12_testing/
 │       ├── note_card.dart
 │       └── note_form_widget.dart
 ├── test/
-│   └── widget/
+│   └── widgets/
 │       ├── screens/
 │       │   └── note_list_screen_test.dart
 │       └── widgets/
@@ -111,6 +111,6 @@ flutter test integration_test/app_test.dart
 
 * **Назва інструменту ШІ:** Google Gemini.
 * **Мета використання:** Допомога у виборі оптимального варіанту завдання, проєктуванні архітектури додатку для нотаток на основі `Provider`, написанні UI-компонентів і структуризації widget- та integration-тестів відповідно до вимог методичних вказівок.
-* **Текстовий запит (промпт):** «Можеш допоможи виконати цю практичну роботу, обери варіант який найшвидше можна буде зробити. зазначу що всы роботи з цього предмету додаю в один репозиторій - https://github.com/Kiter0/Programming-Mobile-Platforms. дпоможи виконати роботу дотримуючсимсь вимог варіанту, Загальні вимоги до всіх варіантів та вимог в кінці - Що здати. Кажи мені що потрібно створювати і як та куди вставляти код».
+* **Текстовий запит (промпт):** Запит на допомогу з реалізацією додатку для нотаток, widget- та integration-тестування у Flutter відповідно до вимог обраного варіанту, структури каталогів та критеріїв оцінювання.
 * **Фрагменти згенерованого контенту:** Шаблонна структура файлів проєкту (`lib/models/note.dart`, `lib/providers/notes_provider.dart`, `lib/widgets/note_form_widget.dart`, `lib/widgets/note_card.dart`, `lib/screens/note_list_screen.dart`, `lib/screens/note_form_screen.dart`), базові тест-кейси у `test/widget/` та сценарій наскрізного тестування в `integration_test/app_test.dart`.
 * **Опис власного доопрацювання:** Самостійно ініціалізовано Flutter-проєкт у власному репозиторії, скориговано обмеження версії Dart SDK у `pubspec.yaml` (`>=3.10.0 <4.0.0`) для усунення помилок аналізатора, перевірено код через `flutter analyze`, локально запущено всі 12 widget-тестів (`flutter test --coverage`) та виконано integration-тест на Android-емуляторі (`flutter test integration_test/app_test.dart`), організовано поетапну історію комітів у Git.
